@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="300" viewBox="0 0 920 300" role="img" aria-label="Architecture diagram">
+<rect width="920" height="300" fill="#111111"/>
+<g font-family="sans-serif" font-size="15" fill="#f5f0e8">
+<rect x="20" y="110" width="170" height="80" rx="10" fill="#1d1d1d" stroke="#e63946"/>
+<text x="105" y="145" text-anchor="middle">Demo page</text>
+<text x="105" y="168" text-anchor="middle" font-size="12">public/index.html</text>
+<rect x="250" y="110" width="190" height="80" rx="10" fill="#1d1d1d" stroke="#e63946"/>
+<text x="345" y="145" text-anchor="middle">Node.js REST API</text>
+<text x="345" y="168" text-anchor="middle" font-size="12">server/server.js :3041</text>
+<rect x="500" y="40" width="190" height="70" rx="10" fill="#1d1d1d" stroke="#f5f0e8"/>
+<text x="595" y="70" text-anchor="middle">Pension engine</text>
+<text x="595" y="92" text-anchor="middle" font-size="12">lib/pension.js</text>
+<rect x="500" y="190" width="190" height="70" rx="10" fill="#1d1d1d" stroke="#f5f0e8"/>
+<text x="595" y="220" text-anchor="middle">React + TypeScript</text>
+<text x="595" y="242" text-anchor="middle" font-size="12">src/ (source)</text>
+<rect x="750" y="110" width="150" height="80" rx="10" fill="#1d1d1d" stroke="#e63946"/>
+<text x="825" y="145" text-anchor="middle">Verdict +</text>
+<text x="825" y="168" text-anchor="middle">sensitivity</text>
+<g stroke="#f5f0e8" stroke-width="2">
+<line x1="190" y1="150" x2="250" y2="150"/>
+<line x1="440" y1="135" x2="500" y2="85"/>
+<line x1="690" y1="85" x2="790" y2="125"/>
+<line x1="595" y1="190" x2="440" y2="165"/>
+</g></g></svg>
