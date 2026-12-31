@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pension vs Lump Sum Decision Planner — demo</title>
+<style>
+body{font-family:system-ui,sans-serif;margin:0;background:#111;color:#f5f0e8}
+main{max-width:960px;margin:auto;padding:24px}
+h1{font-size:2rem}.accent{color:#e63946}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+label{display:block;font-size:.9rem}input{width:100%;padding:8px;margin-top:4px;box-sizing:border-box}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:20px 0}
+.card{background:#1d1d1d;border:1px solid #333;border-radius:12px;padding:16px}
+.big{font-size:1.6rem;font-weight:700}table{border-collapse:collapse;width:100%}
+td,th{border:1px solid #333;padding:6px 10px;text-align:left}
+:focus-visible{outline:3px solid #e63946;outline-offset:2px}
+</style></head><body><main>
+<h1>Pension vs <span class="accent">Lump Sum</span> Decision Planner</h1>
+<p>Demo page (sample data only — not a pension offer or advice). Change any assumption; results update from the Node.js REST API.</p>
+<form id="f" class="grid" aria-label="Pension assumptions"></form>
+<section class="cards" id="cards" aria-live="polite"></section>
+<h2>What if the horizon changes?</h2>
+<table><thead><tr><th>Years</th><th>Pension present value</th><th>Lump lasts?</th><th>Implied return</th><th>Verdict</th></tr></thead>
+<tbody id="sens"></tbody></table>
+<h2>Warnings</h2><ul id="warn"></ul>
+<script>
+const FIELDS=[["monthlyPension","Monthly pension ($)"],["lumpSum","Lump sum offered ($)"],
+["colaPercent","Pension COLA (%/yr)"],["years","Payment horizon (years)"],
+["discountRate","Discount rate (%)"],["investmentReturn","Assumed lump return (%)"],
+["survivorPercent","Survivor benefit (%)"],["survivorReductionPercent","Joint-option reduction (%)"],
+["spouseExtraYears","Survivor-only years"],["inflationPercent","Inflation (%)"]];
+const $=c=>"$"+Math.round(c/100).toLocaleString("en-US");
+let plan={};
+async function init(){
+  plan=(await (await fetch("/api/defaults")).json()).defaultPlan;
+  document.getElementById("f").innerHTML=FIELDS.map(([k,l])=>
+    `<label>${l}<input type="number" step="any" name="${k}" value="${plan[k]}"></label>`).join("");
+  document.getElementById("f").addEventListener("input",e=>{
+    plan[e.target.name]=Number(e.target.value); update();});
+  update();
+}
+async function update(){
+  const d=await (await fetch("/api/analyze",{method:"POST",
+    headers:{"Content-Type":"application/json"},body:JSON.stringify(plan)})).json();
+  const a=d.analysis;
+  document.getElementById("cards").innerHTML=`
+   <div class="card"><div>Pension present value</div><div class="big">${$(a.singleLife.presentValueCents)}</div>
+     <div>Nominal total ${$(a.singleLife.nominalCents)} over ${a.plan.years} yrs</div></div>
+   <div class="card"><div>Lump sum</div><div class="big">${$(a.lumpSum.lumpCents)}</div>
+     <div>${Math.round(a.lumpVsPresentValueRatio*100)}% of pension value — ${a.verdict}</div></div>
+   <div class="card"><div>Implied return needed</div><div class="big">${a.impliedReturnPercent}%/yr</div>
+     <div>Lump drawn like the pension ${a.lumpSum.lastsFullHorizon?"lasts the horizon":
+       "runs out after "+a.lumpSum.depletionYears+" years"}</div></div>
+   <div class="card"><div>Joint-and-survivor</div><div class="big">${$(a.jointAndSurvivor.reducedMonthlyCents)}/mo</div>
+     <div>Survivor ${$(a.jointAndSurvivor.survivorMonthlyCents)}/mo; option costs
+     ${$(a.jointAndSurvivor.monthlyCostOfSurvivorOptionCents)}/mo</div></div>`;
+  document.getElementById("sens").innerHTML=d.sensitivity.byYears.map(s=>
+    `<tr><td>${s.years}</td><td>${$(s.presentValueCents)}</td>
+     <td>${s.lumpLasts?"Yes":"No — "+s.depletionYears+" yrs"}</td>
+     <td>${s.impliedReturnPercent}%</td><td>${s.verdict}</td></tr>`).join("");
+  document.getElementById("warn").innerHTML=a.warnings.map(w=>`<li>${w}</li>`).join("");
+}
+init();
+</script></main></body></html>
